@@ -285,3 +285,64 @@ Ini rekomendasi, bukan keputusan final. Alternatif yang masuk akal: Laravel atau
 | Siaran | Rp1.298.500.000 | Tersedia Rp877.220.316, terpakai Rp421.279.684 |
 
 Angka ini dipakai sebagai data awal di prototipe dan cocok untuk pengujian hasil perhitungan.
+
+===
+
+Update fitur praktikum 30-12-2026
+Brief PRDnya:
+Tambahkan menu praktikum di html terakhir yang sudah kamu buat, di dalam menu praktikum itu ada submenu dalam bentuk tab yaitu daftar mahasiswa, list praktikum, dan tagihan, tab daftar mahasiswa berisi list nama siswa dan tahun angkatan, tab list praktikum berisi nama praktikum, biaya, dan tahun angkatan yang di assign, bisa single bisa multiple, lalu tab tagihan berisi invoice tagihan praktikum per mahasiswa sesuai praktikum dia yang terkait, defaultnya kosong, tapi ada tombol 'terbitkan invoice' yang kalau di klik akan ter generate tagihan invoice seluruh mahasiswa sesuai praktikum tapi dengan nominal biaya praktikum yang sudah dikurangi kode unik 1-999 secara random agar setiap siswa nominalnya acak untuk kemudahan cek mutasi masuk. Ketika klik terbitkan tagihan, bisa memilih praktikum mana yang akan di terbitkan sesuai angkatannya, ada halaman konfirmasi list siswa nya, bisa mengeluarkan atau menambahkan siswa dari angkatan lain juga misal kasus remedial, saya sempat konsultasi ke AI dan dia memberikan PRD ini:
+
+# PRD: Modul Tagihan Praktikum (Web App)
+
+## Tujuan
+Admin dapat mengelola peserta praktikum, menerbitkan invoice, dan mencocokkan
+pembayaran dari mutasi bank lewat nominal unik.
+Pengguna adalah admin yang awam teknologi: UI harus sederhana, berbahasa
+Indonesia, dengan label jelas dan konfirmasi sebelum aksi penting.
+
+## Navigasi
+Menu "Praktikum" dengan 3 tab: Daftar Mahasiswa, List Praktikum, Tagihan.
+
+## Tab 1: Daftar Mahasiswa
+- Tabel: NIM (unik), Nama, Tahun Angkatan
+- Tambah, edit, nonaktifkan, cari, filter angkatan
+
+## Tab 2: List Praktikum
+- Field: Nama, Biaya, Periode (mis. Ganjil 2026/2027),
+  Angkatan (bisa lebih dari satu)
+- Bisa diinput sejak awal tahun atau mendekati jadwal
+- Tombol "Peserta (n)" membuka panel samping:
+  - Mahasiswa aktif dari angkatan terpilih otomatis masuk
+  - Admin bisa mengeluarkan mahasiswa
+  - Admin bisa menambah mahasiswa angkatan lain (remedial/perbaikan),
+    diberi label "Tambahan"
+
+## Tab 3: Tagihan
+- Default kosong, ada penjelasan singkat dan tombol "Terbitkan Tagihan"
+- Tabel: No. Invoice, NIM, Nama, Praktikum, Total Biaya, Kode Unik,
+  Nominal Transfer, Status (Belum Bayar/Lunas/Dibatalkan), Tanggal Terbit
+- Cari berdasarkan nama atau nominal transfer; filter periode dan status
+- Aksi: Lihat Detail, Tandai Lunas (dengan opsi urungkan), Batalkan
+
+## Flow Terbitkan Tagihan
+Langkah 1: pilih Periode, lalu centang praktikum (tidak ada yang tercentang
+otomatis). Tampilkan jumlah peserta terpilih.
+Langkah 2: periksa daftar mahasiswa yang belum ditagih. Admin bisa hilangkan
+centang (dilewati kali ini), atau tambah mahasiswa.
+Tampilkan jumlah invoice dan total, lalu konfirmasi "Terbitkan".
+
+## Aturan Bisnis
+1. Satu invoice per mahasiswa per penerbitan, gabungan praktikum yang dipilih.
+2. Nominal Transfer = Total Biaya - Kode Unik (acak 1-999).
+3. Nominal Transfer harus unik di antara semua invoice Belum Bayar.
+4. Mahasiswa tidak boleh ditagih dua kali untuk praktikum yang sama pada
+   periode yang sama.
+5. Susulan memakai flow yang sama; hanya yang belum ditagih yang muncul.
+6. Invoice terbit tidak berubah walau biaya atau peserta diedit.
+7. Invoice tidak dihapus, hanya Dibatalkan. Setelah batal, mahasiswa bisa
+   ditagih lagi. Invoice Lunas tidak bisa dibatalkan.
+
+## Kriteria Selesai
+- Susulan tidak menghasilkan invoice dobel
+- Tidak ada nominal transfer kembar pada invoice Belum Bayar
+- Peserta remedial bisa ditagih bersama angkatan lain
